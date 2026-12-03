@@ -272,6 +272,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .major-note{background:var(--paper);border-radius:12px;padding:14px;margin-top:18px}
 .major-note b{font-size:13.5px;font-weight:900}
 .major-note p{font-size:13px;color:var(--ink3);line-height:1.75;margin:6px 0 0}
+.major-tip{font-size:12px;line-height:1.8;color:var(--mute);margin-top:9px;padding-left:2px}
 .major-disclaimer{font-size:12px;color:var(--ink3);line-height:1.65;margin-top:12px;
   padding-top:12px;border-top:1px dashed var(--line)}
 
@@ -1154,7 +1155,7 @@ const MAJOR_MAP = {
   L:{ // 执行落地
     core:['工商管理','工程管理','物流管理','行政管理','体育经济与管理'],
     related:['市场营销','旅游管理','公共事业管理','人力资源管理'],
-    note:'执行力强的同学擅长把计划推进到结果，适合组织、运营与管理类方向。注意：「项目管理」在本科阶段通常不是一个独立专业，而是工程管理、工商管理等专业下的方向，或研究生阶段才单独开设。'
+    note:'执行力强的同学擅长把计划推进到结果，适合组织、运营与管理类方向。'
   }
 };
 
@@ -1378,14 +1379,19 @@ function renderTalentResult(ctx){
     m.core.forEach(v=>{if(!majorCore.includes(v))majorCore.push(v);});
     m.related.forEach(v=>{if(!majorRelated.includes(v)&&!majorCore.includes(v))majorRelated.push(v);});
   });
+  // 主维 note
   const majorNote=MAJOR_MAP[mainDim.k].note;
+  // 仅当优势维度含 L（执行落地，会推荐管理类方向）时，补充「项目管理」的定位说明，
+  // 避免把研究生/职业方向伪装成本科专业。
+  const hasL=majorDims.some(d=>d.k==='L');
+  const projTip=hasL?`<p class="major-tip">补充说明：「项目管理」在本科阶段通常不是独立专业，而是工程管理、工商管理等专业下的方向，或研究生阶段才单独开设。</p>`:'';
   const majorHTML=`
     <div class="major-intro"><span class="mi-ic">🎓</span><span>依据你最突出的 <b>${majorDims.map(d=>d.n).join(' · ')}</b>，匹配以下学科方向</span></div>
     <div class="major-kicker">优先推荐专业</div>
-    <div class="major-chips">${majorCore.slice(0,8).map(v=>`<span>${v}</span>`).join('')}</div>
+    <div class="major-chips">${majorCore.slice(0,9).map(v=>`<span>${v}</span>`).join('')}</div>
     <div class="major-kicker alt">也可以关注</div>
-    <div class="major-chips soft">${majorRelated.slice(0,6).map(v=>`<span>${v}</span>`).join('')}</div>
-    <div class="major-note"><b>为什么推荐这些？</b><p>${majorNote}</p></div>
+    <div class="major-chips soft">${majorRelated.slice(0,9).map(v=>`<span>${v}</span>`).join('')}</div>
+    <div class="major-note"><b>为什么推荐这些？</b><p>${majorNote}</p>${projTip}</div>
     <div class="major-disclaimer">⚠️ 本推荐仅基于天赋倾向，未结合选科、分数、位次与个人规划，请以招生简章和职业规划为准。</div>`;
 
   // 12维全解析卡片
